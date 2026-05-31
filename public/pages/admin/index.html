@@ -1,0 +1,51 @@
+<html>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>SimpleWebServer</title>
+        <link href="/css/bootstrap.min.css" rel="stylesheet" />         
+   
+    </head>
+    <body>
+        <h1 style="text-align: center;">Добро пожаловать в админку</h1>
+
+        <div class="row mt-15">
+        <div calss="col-md-3"></div>    
+        <div calss="col-md-3">
+            <input type="text" id="input-page-name" /> <br>
+            <button class="btn btn-primary" onclick="createNewPage();">Попробовать создать новую страницу</button>
+        </div>
+        <div calss="col-md-3"></div>
+        <div calss="col-md-3"></div>
+        </div>
+
+        <!-- second row -->
+        <div class="row p-10">
+            <div calss="col-md-1"></div>
+            <div calss="col-md-5 mt-15">
+                <ul id="ul-pages-list"></ul>
+            </div>
+        </div>
+            
+        
+
+    </body>    
+
+    
+
+
+
+      <!-- LIBRARIES -->
+    <script defer src="/jslib/jquery-3.6.0.min.js"></script>    
+
+    <!--    DATA   -->
+    <script defer src="data.js"></script>
+
+    <!--   SELF PAGE's SCRIPTS-->
+    <script defer src="api.js"></script>      
+    <script defer src="admin.js"></script> 
+
+    <!--  INITIALIZATION  PAGE  -->            
+    <script defer src="init.js"></script>
+
+</html>
