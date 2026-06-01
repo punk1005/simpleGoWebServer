@@ -3,40 +3,9 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>О сервере | SimpleWebServer</title>
-    <link href="/css/bootstrap.min.css" rel="stylesheet" />         
-    <style>
-        /* Делаем так, чтобы футер всегда "прижимался" к низу, если контента мало */
-        html, body {
-            height: 100%;
-        }
-        body {
-            display: flex;
-            flex-direction: column;
-            background-color: #f8f9fa;
-            color: #212529;
-            font-family: system-ui, -apple-system, sans-serif;
-        }
-        main {
-            flex: 1 0 auto; /* Позволяет контенту занимать все свободное место */
-        }
-        footer {
-            flex-shrink: 0; /* Не дает футеру сжиматься */
-        }
-        /* Стиль для красивого отображения консольных команд и кода */
-        code, pre {
-            font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-            background-color: #f1f3f5;
-            padding: 0.2rem 0.4rem;
-            border-radius: 4px;
-            color: #d63384;
-        }
-        pre code {
-            padding: 0;
-            color: #212529;
-            background-color: transparent;
-        }
-    </style>
+    <title>О проекте | SimpleGoWebServer</title>
+    <link href="/css/bootstrap.min.css" rel="stylesheet" />
+    
 </head>
 <body>
 
@@ -44,118 +13,123 @@
     <header class="bg-white border-bottom shadow-sm py-3 mb-5">
         <div class="container-fluid px-4">
             <div class="row align-items-center position-relative">
-                
-                <!-- Левая часть: кнопка На главную -->
                 <div class="col-auto position-absolute start-0 ms-4 z-1">
                     <a href="/home/" class="btn btn-outline-secondary d-inline-flex align-items-center rounded-pill px-3 py-2 fw-medium shadow-sm">
                         <span class="me-2">🏠</span> На главную
                     </a>
                 </div>
-
-                <!-- Центральная часть: заголовок страницы -->
                 <div class="col text-center">
-                    <h1 class="h3 mb-0 fw-bold text-dark">О проекте SimpleWebServer</h1>
+                    <h1 class="h3 mb-0 fw-bold text-dark">Документация проекта</h1>
                 </div>
-
             </div>
         </div>
     </header>
-    <!-- ==================== КОНЕЦ ШАПКИ ==================== -->
 
-    <!-- Основной контент страницы -->
+    <!-- ==================== ОСНОВНОЙ КОНТЕНТ ==================== -->
     <main class="container mb-5">
-        <div class="row g-4">
-            
-            <!-- Левая колонка: Основное описание -->
-            <div class="col-12 col-lg-8">
-                <div class="card shadow-sm border-0 p-4 p-md-5 bg-white rounded-3">
-                    
-                    <!-- Секция 1: Описание -->
-                    <section class="mb-5">
-                        <h2 class="h4 fw-bold text-primary mb-3">📋 Описание сервера</h2>
-                        <p class="lead text-muted">
-                            Здесь вы можете написать общую суть вашего веб-сервера. Например, что он написан на языке Go, использует стандартный роутер <code>http.ServeMux</code> и предназначен для быстрой генерации статических страниц.
-                        </p>
-                        <p>
-                            Это легковесное решение, которое автоматически подменяет пути для корректного подключения внутренних <code>.js</code> и <code>.css</code> скриптов модулей.
-                        </p>
-                    </section>
-
-                    <!-- Секция 2: Инструкция / Как это работает -->
-                    <section class="mb-4">
-                        <h2 class="h4 fw-bold text-primary mb-3">🚀 Как с этим работать?</h2>
-                        <p class="text-muted">Ниже вы можете описать пошаговый алгоритм добавления фич или логику работы роутинга:</p>
-                        
-                        <div class="p-3 bg-light rounded-3 border-start border-primary border-4 mb-3">
-                            <h5 class="fw-bold mb-1">Шаг 1: Создание страницы</h5>
-                            <p class="mb-0 text-muted">Зайдите в伴нель администратора, введите название латиницей и нажмите кнопку «Создать».</p>
-                        </div>
-
-                        <div class="p-3 bg-light rounded-3 border-start border-primary border-4 mb-3">
-                            <h5 class="fw-bold mb-1">Шаг 2: Наполнение кодом</h5>
-                            <p class="mb-0 text-muted">В папке проекта в <code>static/pages/[название]</code> появятся файлы. Вы можете сразу писать туда логику в <code>selfCode.js</code>.</p>
-                        </div>
-
-                        <div class="p-3 bg-light rounded-3 border-start border-primary border-4">
-                            <h5 class="fw-bold mb-1">Шаг 3: Проверка структуры</h5>
-                            <p class="mb-0 text-muted">Сервер автоматически подхватит роут и сделает доступным ваш раздел по адресу, совпадающему с названием папки.</p>
-                        </div>
-                    </section>
-
+        
+        <!-- Приветствие -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="p-4 p-md-5 mb-4 text-white rounded bg-dark shadow-sm">
+                    <h1 class="display-6 fw-bold">Всем привет! 👋</h1>
+                    <p class="lead my-3">Вы скачали и успешно запустили простой веб-сервер на языке <strong>Go</strong>. Дальше только верстка! ;)</p>
                 </div>
             </div>
+        </div>
 
-            <!-- Правая колонка: Техническая сводка (Sidebar) -->
-            <div class="col-12 col-lg-4">
+        <div class="row g-4">
+            <!-- Левая колонка: Описание и статика -->
+            <div class="col-12 col-lg-8">
+                
+                <!-- Карточка 1: Философия -->
                 <div class="card shadow-sm border-0 p-4 bg-white rounded-3 mb-4">
-                    <h3 class="h5 fw-bold text-secondary mb-3">🛠️ Стек технологий</h3>
-                    <ul class="list-group list-group-flush small">
-                        <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
-                            <span>Язык бэкенда:</span>
-                            <span class="badge bg-dark rounded-pill">Go 1.18+</span>
+                    <h2 class="h4 fw-bold text-primary mb-3">💡 Основные тезисы проекта</h2>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item px-0 py-3">
+                            <strong>⚡ Мгновенный старт:</strong> Возможность максимально быстро получать базовую структуру новых веб-страниц.
                         </li>
-                        <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
-                            <span>CSS Фреймворк:</span>
-                            <span class="badge bg-primary rounded-pill">Bootstrap 5</span>
+                        <li class="list-group-item px-0 py-3">
+                            <strong>🤖 Симбиоз с ИИ:</strong> Сервер заточен под создание страниц с помощью запросов к нейросетям (они шикарно пишут фронтенд).
                         </li>
-                        <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
-                            <span>JS Библиотека:</span>
-                            <span class="badge bg-info text-dark rounded-pill">jQuery 3.6.0</span>
-                        </li>
-                        <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
-                            <span>Тип роутера:</span>
-                            <span class="text-muted font-monospace">Файловый / Динамический</span>
+                        <li class="list-group-item px-0 py-3">
+                            <strong>🔄 Работа без кэша:</strong> Страницы и ассеты не кэшируются. Любые изменения в файлах <code>.js</code>, <code>.html</code>, <code>.css</code> применяются моментально — перезагружать сервер не нужно!
                         </li>
                     </ul>
                 </div>
 
-                <!-- Блок с полезной шпаргалкой по командам -->
-                <div class="card shadow-sm border-0 p-4 bg-dark text-white rounded-3">
-                    <h3 class="h5 fw-bold text-warning mb-3">💻 Полезные команды</h3>
-                    <p class="small text-white-50">Для быстрого запуска проекта локально из терминала:</p>
-                    <pre class="bg-black text-success p-3 rounded border border-secondary mb-0 small"><code># Запуск сервера
-go run main.go
+                <!-- Карточка 2: Работа со статикой -->
+                <div class="card shadow-sm border-0 p-4 bg-white rounded-3">
+                    <h2 class="h4 fw-bold text-primary mb-4">🎨 Подключение стилей и библиотек</h2>
+                    
+                    <h5 class="fw-bold mb-2 text-secondary">JavaScript библиотеки</h5>
+                    <p class="text-muted mb-2">Скачанные плагины и библиотеки складывайте строго по адресу:</p>
+                    <div class="mb-3"><code>/public/jslib/</code></div>
+                    <p class="text-muted mb-3">Подключение в HTML коде страницы:</p>
+                    <pre><code>&lt;script defer src="/jslib/your_lib.js"&gt;&lt;/script&gt;</code></pre>
 
-# Инициализация модулей
-go mod init [имя]</code></pre>
+                    <hr class="my-4">
+
+                    <h5 class="fw-bold mb-2 text-secondary">CSS стили (Готовые и кастомные)</h5>
+                    <p class="text-muted mb-2">Библиотеки стилей (например, Bootstrap темы) и ваши личные файлы стилей кладутся в одну папку:</p>
+                    <div class="mb-3"><code>/public/css/</code></div>
+                    <p class="text-muted mb-3">Подключение на страницу осуществляется стандартной ссылкой:</p>
+                    <pre><code>&lt;link href="/css/your_csslib.css" rel="stylesheet" /&gt;
+&lt;link href="/css/page_styles.css" rel="stylesheet" /&gt;</code></pre>
                 </div>
+
             </div>
 
+            <!-- Правая колонка: Деплой и Использование -->
+            <div class="col-12 col-lg-4">
+                
+                <!-- Инструкция по развертыванию -->
+                <div class="card shadow-sm border-0 p-4 bg-white rounded-3 mb-4 border-start border-warning border-4">
+                    <h3 class="h5 fw-bold text-dark mb-3">🚀 Как развернуть себе:</h3>
+                    <ol class="list-group list-group-numbered list-group-flush small">
+                        <li class="list-group-item px-0">Установите компилятор <strong>Go</strong>.</li>
+                        <li class="list-group-item px-0">Выгрузите данный проект в рабочую папку.</li>
+                        <li class="list-group-item px-0">Измените пароль к админке в файле <code>main.go</code>.</li>
+                        <li class="list-group-item px-0">Перейдите по адресу <a href="/home/" target="_blank">localhost:7999/</a>.</li>
+                        <li class="list-group-item px-0">Для добавления новых разделов перейдите в <a href="/admin/" target="_blank">Админку</a>.</li>
+                        <li class="list-group-item px-0">После генерации — откройте созданную папку в IDE как проект и творите! =)</li>
+                    </ol>
+                </div>
+
+                <!-- Зачем это нужно? -->
+                <div class="card shadow-sm border-0 p-4 bg-white rounded-3 mb-4">
+                    <h3 class="h5 fw-bold text-secondary mb-2">🎯 Использование</h3>
+                    <p class="small text-muted">
+                        На практике автор использует этот сервер для быстрой верстки интерактивных презентаций (сгенерированных также через ИИ). 
+                    </p>
+                    <p class="small text-muted mb-0">
+                        Пока проект служит отличным полигоном для экспериментов и приятного баловства. 😇
+                    </p>
+                </div>
+
+                <!-- Авторство -->
+                <div class="card shadow-sm border-0 p-4 bg-dark text-white rounded-3">
+                    <h3 class="h6 fw-bold text-success mb-2">📝 О разработке</h3>
+                    <p class="small text-white-50 mb-0">
+                        Код написан в плотном тандеме с искусственным интеллектом. За автором — архитектура, отладка и пара строк кода.
+                    </p>
+                </div>
+
+            </div>
         </div>
     </main>
 
-    <!-- ==================== ПОДВАЛ СТРАНИЦЫ (FOOTER) ==================== -->
+    <!-- ==================== ПОДВАЛ СТРАНИЦЫ ==================== -->
     <footer class="bg-white border-top py-4 mt-auto">
         <div class="container text-center">
             <p class="text-muted mb-0 small">
-                © SimpleGoWebServer. Сгенерировано при помощи искусственного интеллекта (и капельки магии)  ;-)
+                © SimpleGoWebServer. Сгенерировано при помощи искусственного интеллекта (и капельки магии) ;-)
             </p>
         </div>
     </footer>
-    <!-- ==================== КОНЕЦ ПОДВАЛА ==================== -->
 
     <!-- LIBRARIES -->
-    
+    <script defer src="/jslib/jquery-3.6.0.min.js"></script>    
     <!-- DATA -->
     
     <!-- SELF PAGE's SCRIPTS -->
