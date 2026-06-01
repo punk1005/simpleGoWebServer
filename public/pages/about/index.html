@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>О сервере | SimpleWebServer</title>
+    <link href="/css/bootstrap.min.css" rel="stylesheet" />         
+    <style>
+        /* Делаем так, чтобы футер всегда "прижимался" к низу, если контента мало */
+        html, body {
+            height: 100%;
+        }
+        body {
+            display: flex;
+            flex-direction: column;
+            background-color: #f8f9fa;
+            color: #212529;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+        main {
+            flex: 1 0 auto; /* Позволяет контенту занимать все свободное место */
+        }
+        footer {
+            flex-shrink: 0; /* Не дает футеру сжиматься */
+        }
+        /* Стиль для красивого отображения консольных команд и кода */
+        code, pre {
+            font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            background-color: #f1f3f5;
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            color: #d63384;
+        }
+        pre code {
+            padding: 0;
+            color: #212529;
+            background-color: transparent;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== ШАПКА СТРАНИЦЫ ==================== -->
+    <header class="bg-white border-bottom shadow-sm py-3 mb-5">
+        <div class="container-fluid px-4">
+            <div class="row align-items-center position-relative">
+                
+                <!-- Левая часть: кнопка На главную -->
+                <div class="col-auto position-absolute start-0 ms-4 z-1">
+                    <a href="/home/" class="btn btn-outline-secondary d-inline-flex align-items-center rounded-pill px-3 py-2 fw-medium shadow-sm">
+                        <span class="me-2">🏠</span> На главную
+                    </a>
+                </div>
+
+                <!-- Центральная часть: заголовок страницы -->
+                <div class="col text-center">
+                    <h1 class="h3 mb-0 fw-bold text-dark">О проекте SimpleWebServer</h1>
+                </div>
+
+            </div>
+        </div>
+    </header>
+    <!-- ==================== КОНЕЦ ШАПКИ ==================== -->
+
+    <!-- Основной контент страницы -->
+    <main class="container mb-5">
+        <div class="row g-4">
+            
+            <!-- Левая колонка: Основное описание -->
+            <div class="col-12 col-lg-8">
+                <div class="card shadow-sm border-0 p-4 p-md-5 bg-white rounded-3">
+                    
+                    <!-- Секция 1: Описание -->
+                    <section class="mb-5">
+                        <h2 class="h4 fw-bold text-primary mb-3">📋 Описание сервера</h2>
+                        <p class="lead text-muted">
+                            Здесь вы можете написать общую суть вашего веб-сервера. Например, что он написан на языке Go, использует стандартный роутер <code>http.ServeMux</code> и предназначен для быстрой генерации статических страниц.
+                        </p>
+                        <p>
+                            Это легковесное решение, которое автоматически подменяет пути для корректного подключения внутренних <code>.js</code> и <code>.css</code> скриптов модулей.
+                        </p>
+                    </section>
+
+                    <!-- Секция 2: Инструкция / Как это работает -->
+                    <section class="mb-4">
+                        <h2 class="h4 fw-bold text-primary mb-3">🚀 Как с этим работать?</h2>
+                        <p class="text-muted">Ниже вы можете описать пошаговый алгоритм добавления фич или логику работы роутинга:</p>
+                        
+                        <div class="p-3 bg-light rounded-3 border-start border-primary border-4 mb-3">
+                            <h5 class="fw-bold mb-1">Шаг 1: Создание страницы</h5>
+                            <p class="mb-0 text-muted">Зайдите в伴нель администратора, введите название латиницей и нажмите кнопку «Создать».</p>
+                        </div>
+
+                        <div class="p-3 bg-light rounded-3 border-start border-primary border-4 mb-3">
+                            <h5 class="fw-bold mb-1">Шаг 2: Наполнение кодом</h5>
+                            <p class="mb-0 text-muted">В папке проекта в <code>static/pages/[название]</code> появятся файлы. Вы можете сразу писать туда логику в <code>selfCode.js</code>.</p>
+                        </div>
+
+                        <div class="p-3 bg-light rounded-3 border-start border-primary border-4">
+                            <h5 class="fw-bold mb-1">Шаг 3: Проверка структуры</h5>
+                            <p class="mb-0 text-muted">Сервер автоматически подхватит роут и сделает доступным ваш раздел по адресу, совпадающему с названием папки.</p>
+                        </div>
+                    </section>
+
+                </div>
+            </div>
+
+            <!-- Правая колонка: Техническая сводка (Sidebar) -->
+            <div class="col-12 col-lg-4">
+                <div class="card shadow-sm border-0 p-4 bg-white rounded-3 mb-4">
+                    <h3 class="h5 fw-bold text-secondary mb-3">🛠️ Стек технологий</h3>
+                    <ul class="list-group list-group-flush small">
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
+                            <span>Язык бэкенда:</span>
+                            <span class="badge bg-dark rounded-pill">Go 1.18+</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
+                            <span>CSS Фреймворк:</span>
+                            <span class="badge bg-primary rounded-pill">Bootstrap 5</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
+                            <span>JS Библиотека:</span>
+                            <span class="badge bg-info text-dark rounded-pill">jQuery 3.6.0</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
+                            <span>Тип роутера:</span>
+                            <span class="text-muted font-monospace">Файловый / Динамический</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Блок с полезной шпаргалкой по командам -->
+                <div class="card shadow-sm border-0 p-4 bg-dark text-white rounded-3">
+                    <h3 class="h5 fw-bold text-warning mb-3">💻 Полезные команды</h3>
+                    <p class="small text-white-50">Для быстрого запуска проекта локально из терминала:</p>
+                    <pre class="bg-black text-success p-3 rounded border border-secondary mb-0 small"><code># Запуск сервера
+go run main.go
+
+# Инициализация модулей
+go mod init [имя]</code></pre>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ==================== ПОДВАЛ СТРАНИЦЫ (FOOTER) ==================== -->
+    <footer class="bg-white border-top py-4 mt-auto">
+        <div class="container text-center">
+            <p class="text-muted mb-0 small">
+                © SimpleGoWebServer. Сгенерировано при помощи искусственного интеллекта (и капельки магии)  ;-)
+            </p>
+        </div>
+    </footer>
+    <!-- ==================== КОНЕЦ ПОДВАЛА ==================== -->
+
+    <!-- LIBRARIES -->
+    
+    <!-- DATA -->
+    
+    <!-- SELF PAGE's SCRIPTS -->
+    
+    <!-- INITIALIZATION PAGE -->            
+    
+</body>
+</html>

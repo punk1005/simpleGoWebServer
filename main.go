@@ -28,10 +28,36 @@ var pageTemplates = map[string]string{
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>SimpleWebServer</title>
         <link href="/css/bootstrap.min.css" rel="stylesheet" />         
-   
     </head>
-    <body>
-        <h1 style="text-align: center;">Page {{.PageName}}</h1>
+    <body class="bg-light">
+
+        <!-- ==================== ШАПКА СТРАНИЦЫ (HEADER) ==================== -->
+        <header class="bg-white border-bottom shadow-sm py-3 mb-4">
+            <div class="container-fluid px-4">
+                <div class="row align-items-center position-relative">
+                    
+                    <!-- Левая часть: кнопка На главную -->
+                    <div class="col-auto position-absolute start-0 ms-4 z-1">
+                        <a href="/home/" class="btn btn-outline-secondary d-inline-flex align-items-center rounded-pill px-3 py-2 fw-medium shadow-sm">
+                            <span class="me-2">🏠</span> На главную
+                        </a>
+                    </div>
+
+                    <!-- Центральная часть: заголовок страницы -->
+                    <div class="col text-center">
+                        <h1 class="h3 mb-0 fw-bold text-dark">Page {{.PageName}}</h1>
+                    </div>
+
+                </div>
+            </div>
+        </header>
+        <!-- ==================== КОНЕЦ ШАПКИ ==================== -->
+
+        <!-- Основной контент страницы (сюда можно добавлять остальные элементы) -->
+        <main class="container">
+            <!-- Контент вашей новой страницы -->
+        </main>
+
     </body>    
     <!-- LIBRARIES -->
     <script defer src="/jslib/jquery-3.6.0.min.js"></script>    
@@ -43,25 +69,6 @@ var pageTemplates = map[string]string{
     <!--  INITIALIZATION  PAGE  -->            
     <script defer src="init.js"></script>
 	</html>	
-    `,
-	"selfCode.js": `
-	// HERE YOUR FUNCTIONS AND CLASSES FOR THIS PAGE
-	// GOOD LUCK !
-	`,
-	"init.js": `
-	// Инициализация страницы
-	async function init() {
-        console.log('init start...');
-
-		// YOUR INIT CODE HERE
-
-		console.log('init end...');
-	}
-
-	// Запускаем через jQuery ready, чтобы DOM точно был готов, можно просто init(); оставить.
-	$(document).ready(() => {
-		init();
-	});	
 	`,
 
 	"data.js": `
@@ -213,10 +220,11 @@ func main() {
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		path := r.URL.Path
 		if path == "/" {
-			// Если зашли в корень, отдаем главную страницу (например, из папки home)
-			http.ServeFile(w, r, filepath.Join(staticDir, "pages", "home", "index.html"))
+			// Физически перенаправляем браузер на /home/
+			http.Redirect(w, r, "/home/", http.StatusFound)
 			return
 		}
+		log.Println(path)
 
 		fullPath := filepath.Join(staticDir, "pages", path)
 		info, err := os.Stat(fullPath)

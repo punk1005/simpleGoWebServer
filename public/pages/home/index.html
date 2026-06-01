@@ -1,32 +1,46 @@
-<html>
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>SimpleWebServer</title>
-        <link href="/css/bootstrap.min.css" rel="stylesheet" />         
-   
-    </head>
-    <body>
-        <h1 style="text-align: center;">Home page</h1>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Главная | SimpleWebServer</title>
+    <link href="/css/bootstrap.min.css" rel="stylesheet" />         
+    <link href="/css/home_1.css" rel="stylesheet" />
+</head>
+<body>
 
-        <div class="row m-10 p-15" id="pages-list"></div>
+    <!-- Шапка главной страницы -->
+    <header class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm mb-5 py-3">
+        <div class="container">
+            <a class="navbar-brand fw-bold fs-4" href="/home/">🌐 SimpleGoWebServer</a>
+            <a href="/admin/" class="btn btn-outline-light btn-sm rounded-pill px-3 fw-medium">
+                ⚙️ В админку
+            </a>
+        </div>
+    </header>
 
-    </body>    
+    <main class="container">
+        <!-- Приветственная секция -->
+        <div class="row mb-5 text-center">
+            <div class="col-lg-8 mx-auto">
+                <h1 class="fw-black display-5 text-dark mb-3">Ваши веб-страницы</h1>
+                <p class="lead text-muted">Быстрый доступ ко всем созданным разделам и модулям вашего веб-сервера.</p>
+            </div>
+        </div>
 
-    
+        <!-- Контейнер для карточек (Grid-сетка Bootstrap) -->
+        <div class="row g-4 justify-content-center" id="pages-list">
+            <!-- Карточки генерируются динамически через init.js -->
+        </div>
+    </main>
 
-
-
-      <!-- LIBRARIES -->
+    <!-- LIBRARIES -->
     <script defer src="/jslib/jquery-3.6.0.min.js"></script>    
-
-    <!--    DATA   -->
+    <!-- DATA -->
     <script defer src="data.js"></script>
-
-    <!--   SELF PAGE's SCRIPTS-->
+    <!-- SELF PAGE's SCRIPTS -->
     <script defer src="api.js"></script>       
-
-    <!--  INITIALIZATION  PAGE  -->            
+    <!-- INITIALIZATION PAGE -->            
     <script defer src="init.js"></script>
-
+</body>
 </html>

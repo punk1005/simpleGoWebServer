@@ -12,7 +12,7 @@ class API {
         if (response.ok) {
             console.log('Успех:', data);
             alert(`Успех! Страница создана по пути: ${data.path}`);
-            
+            window.location.reload();
             // Пример обновления списка без jQuery:
             // const ul = document.getElementById('ul-pages-list');
             // const li = document.createElement('li');
