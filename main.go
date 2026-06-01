@@ -84,7 +84,7 @@ var pageTemplates = map[string]string{
 
 	class eventSubscriber {
 		
-		// HERE YOU CREATE FUNCTIONS
+		// HERE YOU WRITE EVENTS CLASS
 		
 		// EXAMPLE: 
 		/*
@@ -100,7 +100,7 @@ var pageTemplates = map[string]string{
 
 	async function initEventSubscriber() {
 		
-		// HERE YOU INIT YOUR SUBSCRIBERS
+		// HERE YOU INIT YOUR EVENTS
 
 		// EXAMPLE:
 		/*
@@ -108,6 +108,31 @@ var pageTemplates = map[string]string{
 		*/
 	}
     `,
+	"selfCode.js": `
+	
+	// HERE YOUR FUNCTIONS AND CLASSES FOR THIS PAGE
+	// GOOD LUCK !
+	
+	// remove me ;)
+	async function selfFunctionForPage_{{.PageName}}() {
+		console.log('self function for page {{.PageName}}');
+	}
+	
+	`,
+	"init.js": `
+	async function init() {
+		console.log('init start...');
+		
+		// YOUR INIT CODE HERE
+
+		console.log('init end...');
+	}
+
+	// Запускаем через jQuery ready, чтобы DOM точно был готов
+	$(document).ready(() => {
+		init();
+	});
+	`,
 }
 
 // ОСНОВНАЯ ФУНКЦИЯ, САМ СЕРВЕР СОБСТНА
