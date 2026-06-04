@@ -274,7 +274,7 @@ const fallbackHTML = `
                         <li class="list-group-item px-0">Установите компилятор <strong>Go</strong>.</li>
                         <li class="list-group-item px-0">Выгрузите данный проект в рабочую папку.</li>
                         <li class="list-group-item px-0">Измените пароль к админке в файле <code>main.go</code>.</li>
-                        <li class="list-group-item px-0">Перейдите по адресу <a href="/home/" target="_blank">localhost:7999/</a>.</li>
+                        <li class="list-group-item px-0">Перейдите по адресу <a href="/home/" target="_blank">localhost:7998/</a>.</li>
                         <li class="list-group-item px-0">Для добавления новых разделов перейдите в <a href="/admin/" target="_blank">Админку</a>.</li>
                         <li class="list-group-item px-0">После генерации — откройте созданную папку в IDE как проект и творите! =)</li>
                     </ol>
@@ -349,10 +349,10 @@ func main() {
 	info, err := os.Stat(staticDir)
 	if os.IsNotExist(err) || !info.IsDir() {
 		fmt.Println("🚨 ВНИМАНИЕ: Папка ./public не найдена! Сервер запущен в аварийном режиме.")
-		fmt.Println("Сервер: http://localhost:7999")
+		fmt.Println("Сервер: http://localhost:7998")
 		
 		// Аварийный роутер
-		log.Fatal(http.ListenAndServe(":7999", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		log.Fatal(http.ListenAndServe(":7998", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			path := r.URL.Path
 
 			// 1. Если запросили встроенный CSS
@@ -522,8 +522,8 @@ func main() {
 	// Сначала проверяем пароль для админа -> затем создаем сессию -> затем отключаем кэш
 	secureHandler := AdminAuthMiddleware(SessionMiddleware(handler))
 
-	fmt.Println("Сервер: http://localhost:7999")
-	log.Fatal(http.ListenAndServe(":7999", secureHandler)) // Передаем secureHandler вместо handler
+	fmt.Println("Сервер: http://localhost:7998")
+	log.Fatal(http.ListenAndServe(":7998", secureHandler)) // Передаем secureHandler вместо handler
 }
 
 // 1. Middleware для гарантированного создания сессий ВСЕМ пользователям
