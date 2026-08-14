@@ -390,7 +390,12 @@ func main() {
 	mux.Handle("/css/", http.StripPrefix("/css/", http.FileServer(http.Dir(filepath.Join(staticDir, "css")))))
 	mux.Handle("/jslib/", http.StripPrefix("/jslib/", http.FileServer(http.Dir(filepath.Join(staticDir, "jslib")))))
 
-	
+	// --- НОВЫЙ БЛОК: API ДЛЯ РЕДАКТОРА КОДА ---
+    mux.HandleFunc("/api/editor/listFiles", HandleListFiles(staticDir))
+    mux.HandleFunc("/api/editor/getFile", HandleGetFile(staticDir))
+    mux.HandleFunc("/api/editor/saveFile", HandleSaveFile(staticDir))
+    mux.HandleFunc("/api/editor/createFile", HandleCreateFile(staticDir))
+    // ------------------------------------------
 
 	
 

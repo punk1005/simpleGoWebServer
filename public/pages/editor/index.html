@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мини-IDE Редактор страниц</title>
+    <!-- Подключаем Bootstrap для быстрой верстки -->
+    <link href="/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="/css/bootstrap-icons.min.css" rel="stylesheet" /> 
+    <style>
+        body, html {
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+            background-color: #1e1e1e;
+            color: #fff;
+        }
+        .app-container {
+            display: flex;
+            height: 100vh;
+            flex-direction: column;
+        }
+        .top-bar {
+            height: 56px;
+            background-color: #2d2d2d;
+            border-bottom: 1px solid #3c3c3c;
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+            justify-content: space-between;
+        }
+        .main-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+        .sidebar {
+            width: 280px;
+            background-color: #252526;
+            border-right: 1px solid #3c3c3c;
+            display: flex;
+            flex-direction: column;
+        }
+        .file-tree {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+        .editor-container {
+            flex: 1;
+            position: relative;
+            background-color: #1e1e1e;
+        }
+        /* Стили для самого редактора Ace */
+        #editor {
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            font-size: 14px;
+        }
+        .file-item {
+            padding: 6px 10px;
+            cursor: pointer;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+            user-select: none;
+        }
+        .file-item:hover {
+            background-color: #2a2d2e;
+        }
+        .file-item.active {
+            background-color: #37373d;
+            color: #fff;
+        }
+        .file-item i {
+            margin-right: 8px;
+        }
+        .folder-item {
+            color: #e8a838;
+        }
+        .file-item.is-file {
+            color: #cccccc;
+        }
+        .file-item.is-file.active {
+            color: #3b82f6;
+        }
+        .no-file-selected {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: #858585;
+            flex-direction: column;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <!-- Верхняя панель управления -->
+    <div class="top-bar">
+        <div class="d-flex align-items-center">
+            <h5 class="m-0 me-4 text-white"><i class="bi bi-code-slash text-primary"></i> Web IDE</h5>
+            <!-- Выбор страницы -->
+            <select id="pageSelect" class="form-select form-select-sm bg-dark text-white border-secondary" style="width: 200px;">
+                <option value="">-- Выберите страницу --</option>
+            </select>
+        </div>
+        <div id="activeFileTitle" class="text-secondary small fw-bold">Файл не выбран</div>
+        <div>
+            <button id="saveBtn" class="btn btn-sm btn-success px-3" disabled>
+                <i class="bi bi-cloud-arrow-up"></i> Сохранить (Ctrl+S)
+            </button>
+        </div>
+    </div>
+
+    <!-- Основное рабочее пространство -->
+    <div class="main-content">
+        <!-- Боковое меню с файлами -->
+        <div class="sidebar">
+            <div class="p-2 border-bottom border-secondary d-flex justify-content-between align-items-center">
+                <span class="small fw-bold text-secondary text-uppercase">Файлы страницы</span>
+                <div class="btn-group">
+                    <button id="newFileBtn" class="btn btn-sm btn-outline-secondary py-0 px-1" title="Новый файл" disabled><i class="bi bi-file-earmark-plus"></i></button>
+                    <button id="newFolderBtn" class="btn btn-sm btn-outline-secondary py-0 px-1" title="Новая папка" disabled><i class="bi bi-folder-plus"></i></button>
+                </div>
+            </div>
+            <!-- Дерево файлов -->
+            <div id="fileTree" class="file-tree">
+                <div class="text-muted small text-center pt-4">Выберите страницу сверху</div>
+            </div>
+        </div>
+
+        <!-- Зона редактора кода -->
+        <div class="editor-container">
+            <div id="noFileWidget" class="no-file-selected">
+                <i class="bi bi-file-code-fill" style="font-size: 4rem;"></i>
+                <p class="mt-2">Выберите файл в левой панели для начала редактирования</p>
+            </div>
+            <!-- Сюда Ace Editor встроит свою магию -->
+            <div id="editor" style="display: none;"></div>
+        </div>
+    </div>
+</div>
+
+<!-- LIBRARIES -->
+<script defer src="/jslib/jquery-3.6.0.min.js"></script>    
+
+<!-- Подключаем основной скрипт Ace Editor и его модули подсветки через CDN -->
+<script src="/jslib/ace.min.js"></script>
+<script src="/jslib/ext-modelist.min.js"></script>
+<script>
+    // Глобальное состояние приложения
+    let currentPage = "";
+    let currentFile = "";
+    let editor = null;
+    const modelist = ace.require("ace/ext/modelist");
+
+    // Инициализация Ace Editor
+    function initEditor() {
+        editor = ace.edit("editor");
+        // Используем встроенную тему, которая не требует скачивания файлов
+        editor.setTheme("ace/theme/textmate"); 
+        
+        editor.setOptions({
+            showPrintMargin: false,
+            fontFamily: "Courier New, monospace"
+        });
+
+        // Горячие клавиши для сохранения
+        editor.commands.addCommand({
+            name: 'save',
+            bindKey: {win: 'Ctrl-S', mac: 'Command-S'},
+            exec: function(editor) {
+                saveCurrentFile();
+            }
+        });
+    }
+
+    // 1. Загрузка списка всех доступных страниц (используем ваш существующий эндпоинт)
+    async function loadPages() {
+        try {
+            const res = await fetch('/api/getPages');
+            const pages = await res.json();
+            const select = document.getElementById('pageSelect');
+            
+            pages.forEach(page => {
+                const opt = document.createElement('option');
+                opt.value = page;
+                opt.textContent = page;
+                select.appendChild(opt);
+            });
+        } catch (err) {
+            alert('Ошибка загрузки списка страниц: ' + err.message);
+        }
+    }
+
+    // 2. Загрузка дерева файлов для выбранной страницы
+    async function loadFileTree() {
+        if (!currentPage) return;
+        const treeContainer = document.getElementById('fileTree');
+        treeContainer.innerHTML = '<div class="text-muted text-center pt-3 small">Загрузка...</div>';
+
+        try {
+            const res = await fetch(`/api/editor/listFiles?page=${encodeURIComponent(currentPage)}`);
+            if (!res.ok) throw new Error('Не удалось прочитать файлы');
+            const files = await res.json();
+
+            treeContainer.innerHTML = '';
+            
+            if(files.length === 0) {
+                treeContainer.innerHTML = '<div class="text-muted small text-center pt-3">Папка пуста</div>';
+                return;
+            }
+
+            // Сортируем: сначала папки, потом файлы
+            files.sort((a, b) => b.isDir - a.isDir || a.path.localeCompare(b.path));
+
+            files.forEach(file => {
+                const div = document.createElement('div');
+                // Сдвиг вправо для вложенных файлов (имитация дерева)
+                const depth = (file.path.match(/\//g) || []).length;
+                div.style.paddingLeft = `${10 + (depth * 15)}px`;
+                
+                div.className = `file-item ${file.isDir ? 'folder-item' : 'is-file'}`;
+                div.dataset.path = file.path;
+                
+                if (file.isDir) {
+                    div.innerHTML = `<i class="bi bi-folder-fill"></i> <span>${file.name}</span>`;
+                } else {
+                    div.innerHTML = `<i class="bi bi-file-earmark-code"></i> <span>${file.name}</span>`;
+                    // Навешиваем событие открытия только на файлы
+                    div.onclick = () => openFile(file.path);
+                }
+                
+                treeContainer.appendChild(div);
+            });
+        } catch (err) {
+            treeContainer.innerHTML = `<div class="text-danger small p-2">Ошибка: ${err.message}</div>`;
+        }
+    }
+
+    // 3. Открытие конкретного файла в редакторе
+    async function openFile(filePath) {
+        try {
+            const res = await fetch(`/api/editor/getFile?page=${encodeURIComponent(currentPage)}&file=${encodeURIComponent(filePath)}`);
+            if (!res.ok) throw new Error('Не удалось открыть файл');
+            const content = await res.text();
+
+            currentFile = filePath;
+            
+            // Скрываем заглушку, показываем редактор
+            document.getElementById('noFileWidget').style.display = 'none';
+            document.getElementById('editor').style.display = 'block';
+            
+            // Загоняем текст в Ace
+            editor.setValue(content, -1); // -1 сбрасывает выделение текста к началу
+            
+            // Автоматически определяем синтаксис (html, js, css) по расширению файла
+            const mode = modelist.getModeForPath(filePath).mode;
+            editor.session.setMode(mode);
+
+            // Обновляем состояние интерфейса
+            document.getElementById('activeFileTitle').textContent = `${currentPage} / ${filePath}`;
+            document.getElementById('saveBtn').disabled = false;
+
+            // Подсвечиваем активный файл в дереве
+            document.querySelectorAll('.file-item.is-file').forEach(el => {
+                el.classList.toggle('active', el.dataset.path === filePath);
+            });
+
+        } catch (err) {
+            alert('Ошибка открытия файла: ' + err.message);
+        }
+    }
+
+    // 4. Сохранение файла на сервер
+    async function saveCurrentFile() {
+        if (!currentPage || !currentFile) return;
+        const saveBtn = document.getElementById('saveBtn');
+        const oldText = saveBtn.innerHTML;
+        saveBtn.disabled = true;
+        saveBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Сохранение...';
+
+        try {
+            const code = editor.getValue();
+            const res = await fetch(`/api/editor/saveFile?page=${encodeURIComponent(currentPage)}&file=${encodeURIComponent(currentFile)}`, {
+                method: 'POST',
+                body: code
+            });
+            
+            if (!res.ok) throw new Error('Ошибка при сохранении на сервере');
+            
+            // Визуальный фидбек успеха
+            saveBtn.className = 'btn btn-sm btn-light text-success px-3';
+            saveBtn.innerHTML = '<i class="bi bi-check-circle-fill"></i> Успешно!';
+            setTimeout(() => {
+                saveBtn.className = 'btn btn-sm btn-success px-3';
+                saveBtn.innerHTML = oldText;
+                saveBtn.disabled = false;
+            }, 1000);
+
+        } catch (err) {
+            alert('Не удалось сохранить: ' + err.message);
+            saveBtn.className = 'btn btn-sm btn-success px-3';
+            saveBtn.innerHTML = oldText;
+            saveBtn.disabled = false;
+        }
+    }
+
+    // 5. Создание нового файла или папки
+    async function createNewItem(isDir) {
+        const typeStr = isDir ? 'папки' : 'файла';
+        const placeholder = isDir ? 'css или img/subfolder' : 'script.js или components/alert.html';
+        const name = prompt(`Введите относительный путь для нового ${typeStr}:`, placeholder);
+        
+        if (!name || name.trim() === "") return;
+
+        try {
+            const res = await fetch(`/api/editor/createFile?page=${encodeURIComponent(currentPage)}&path=${encodeURIComponent(name)}&isDir=${isDir}`, {
+                method: 'POST'
+            });
+            const data = await res.json();
+            
+            if (!res.ok) throw new Error(data.error || 'Ошибка запроса');
+            
+            // Перерисовываем дерево файлов
+            await loadFileTree();
+            
+            // Если создали файл, сразу откроем его
+            if (!isDir) {
+                openFile(name);
+            }
+        } catch (err) {
+            alert(`Не удалось создать: ${err.message}`);
+        }
+    }
+
+    // НАВЕШИВАНИЕ СОБЫТИЙ НА ЭЛЕМЕНТЫ УПРАВЛЕНИЯ
+    document.getElementById('pageSelect').addEventListener('change', (e) => {
+        currentPage = e.target.value;
+        currentFile = "";
+        
+        // Блокируем/разблокируем кнопки создания файлов
+        const hasPage = currentPage !== "";
+        document.getElementById('newFileBtn').disabled = !hasPage;
+        document.getElementById('newFolderBtn').disabled = !hasPage;
+        document.getElementById('saveBtn').disabled = true;
+        document.getElementById('activeFileTitle').textContent = "Файл не выбран";
+        
+        // Сбрасываем окно редактора в дефолт
+        document.getElementById('noFileWidget').style.display = 'flex';
+        document.getElementById('editor').style.display = 'none';
+
+        if (hasPage) {
+            loadFileTree();
+        } else {
+            document.getElementById('fileTree').innerHTML = '<div class="text-muted small text-center pt-4">Выберите страницу сверху</div>';
+        }
+    });
+
+    document.getElementById('saveBtn').onclick = saveCurrentFile;
+    document.getElementById('newFileBtn').onclick = () => createNewItem(false);
+    document.getElementById('newFolderBtn').onclick = () => createNewItem(true);
+
+    // Запуск при загрузке страницы
+    window.onload = () => {
+        initEditor();
+        loadPages();
+    };
+</script>
+</body>
+</html>
