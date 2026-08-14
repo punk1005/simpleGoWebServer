@@ -1,6 +1,7 @@
 package main
 
 import (
+	//"regexp"
 	"encoding/json"
 	"fmt"
 	"log"
@@ -15,6 +16,8 @@ import (
 	"sync"
 	"time"
 	"encoding/base64"
+	"strings"	
+	"golang.org/x/net/html" 
 )
 
 // вшитая библиотека bootstrap 5 
@@ -64,7 +67,8 @@ var pageTemplates = map[string]string{
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>SimpleWebServer</title>
-        <link href="/css/bootstrap.min.css" rel="stylesheet" />         
+        <link href="/css/bootstrap.min.css" rel="stylesheet" />        
+		<link href="/css/bootstrap-icons.min.css" rel="stylesheet" />  
     </head>
     <body class="bg-light">
 
@@ -274,7 +278,7 @@ const fallbackHTML = `
                         <li class="list-group-item px-0">Установите компилятор <strong>Go</strong>.</li>
                         <li class="list-group-item px-0">Выгрузите данный проект в рабочую папку.</li>
                         <li class="list-group-item px-0">Измените пароль к админке в файле <code>main.go</code>.</li>
-                        <li class="list-group-item px-0">Перейдите по адресу <a href="/home/" target="_blank">localhost:7998/</a>.</li>
+                        <li class="list-group-item px-0">Перейдите по адресу <a href="/home/" target="_blank">localhost:7999/</a>.</li>
                         <li class="list-group-item px-0">Для добавления новых разделов перейдите в <a href="/admin/" target="_blank">Админку</a>.</li>
                         <li class="list-group-item px-0">После генерации — откройте созданную папку в IDE как проект и творите! =)</li>
                     </ol>
@@ -349,10 +353,10 @@ func main() {
 	info, err := os.Stat(staticDir)
 	if os.IsNotExist(err) || !info.IsDir() {
 		fmt.Println("🚨 ВНИМАНИЕ: Папка ./public не найдена! Сервер запущен в аварийном режиме.")
-		fmt.Println("Сервер: http://localhost:7998")
+		fmt.Println("Сервер: http://localhost:7999")
 		
 		// Аварийный роутер
-		log.Fatal(http.ListenAndServe(":7998", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		log.Fatal(http.ListenAndServe(":7999", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			path := r.URL.Path
 
 			// 1. Если запросили встроенный CSS
@@ -486,6 +490,79 @@ func main() {
 		json.NewEncoder(w).Encode(response)
 	})	
 
+	mux.HandleFunc("/api/downloadPage", func(w http.ResponseWriter, r *http.Request) {
+		// ЛОГ #1: Фиксируем сам факт входящего запроса
+		log.Printf("[DOWNLOAD] Получен запрос на скачивание страницы от %s (URL: %s)", r.RemoteAddr, r.URL.String())
+
+		// Получаем имя страницы из параметров запроса (?name=lection1_ai)
+		pageName := r.URL.Query().Get("name")
+		if pageName == "" {
+			log.Println("[DOWNLOAD] ❌ Ошибка: передан пустой параметр 'name'")
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusBadRequest)
+			json.NewEncoder(w).Encode(map[string]string{"message": "Имя страницы не может быть пустым"})
+			return
+		}
+
+		// Безопасно очищаем имя папки от Path Traversal
+		pageName = filepath.Clean(pageName)
+		if pageName == "." || pageName == ".." || strings.Contains(pageName, "/") || strings.Contains(pageName, "\\") {
+			log.Printf("[DOWNLOAD] ❌ Предупреждение безопасности! Опасное имя страницы: %q", pageName)
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusBadRequest)
+			json.NewEncoder(w).Encode(map[string]string{"message": "Недопустимое имя страницы"})
+			return
+		}
+
+		// Полный путь к папке этой страницы
+		pageDir := filepath.Join(staticDir, "pages", pageName)
+		log.Printf("[DOWNLOAD] Проверяем директорию страницы: %s", pageDir)
+
+		// ПРОВЕРКА: Существует ли папка с таким именем в public/pages
+		dirInfo, err := os.Stat(pageDir)
+		if os.IsNotExist(err) || !dirInfo.IsDir() {
+			log.Printf("[DOWNLOAD] ❌ Ошибка: папка страницы не найдена на диске: %s", pageDir)
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusNotFound)
+			json.NewEncoder(w).Encode(map[string]string{"message": "Такой страницы не существует на сервере"})
+			return
+		}
+
+		// Путь к index.html внутри этой проверенной папки
+		htmlPath := filepath.Join(pageDir, "index.html")
+		log.Printf("[DOWNLOAD] Найдена папка %q. Ищем файл: %s", pageName, htmlPath)
+		
+		// Проверяем, есть ли сам файл index.html внутри папки страницы
+		if _, err := os.Stat(htmlPath); os.IsNotExist(err) {
+			log.Printf("[DOWNLOAD] ❌ Ошибка: файл index.html отсутствует в папке %s", pageDir)
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusNotFound)
+			json.NewEncoder(w).Encode(map[string]string{"message": "Файл index.html не найден в папке страницы"})
+			return
+		}
+
+		log.Printf("[DOWNLOAD] ⏳ Начинаем сборку монолитного HTML для %q...", pageName)
+
+		// Собираем монолитный HTML со всеми вшитыми JS, CSS и картинками в Base64
+		finalHTML, err := bundleHTML(htmlPath, staticDir)
+		if err != nil {
+			log.Printf("[DOWNLOAD] ❌ Ошибка сборщика DOM: %v", err)
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusInternalServerError)
+			json.NewEncoder(w).Encode(map[string]string{"message": "Ошибка сборки страницы: " + err.Error()})
+			return
+		}
+
+		// Отдаем файл как вложение (начнется скачивание в браузере)
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=\"%s_standalone.html\"", pageName))
+		
+		// Пишем в консоль финальный размер файла перед отправкой
+		log.Printf("[DOWNLOAD]  Страница %q успешно собрана! Размер: %.2f Кб. Отправляем пользователю...", pageName, float64(len(finalHTML))/1024.0)
+		
+		w.Write([]byte(finalHTML))
+	})
+
 	// 3. Роутер для страниц
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		path := r.URL.Path
@@ -522,8 +599,8 @@ func main() {
 	// Сначала проверяем пароль для админа -> затем создаем сессию -> затем отключаем кэш
 	secureHandler := AdminAuthMiddleware(SessionMiddleware(handler))
 
-	fmt.Println("Сервер: http://localhost:7998")
-	log.Fatal(http.ListenAndServe(":7998", secureHandler)) // Передаем secureHandler вместо handler
+	fmt.Println("Сервер: http://localhost:7999")
+	log.Fatal(http.ListenAndServe(":7999", secureHandler)) // Передаем secureHandler вместо handler
 }
 
 // 1. Middleware для гарантированного создания сессий ВСЕМ пользователям
@@ -597,4 +674,278 @@ func AdminAuthMiddleware(next http.Handler) http.Handler {
 		// Все остальные страницы (home, about, созданные страницы, статика и список страниц) доступны без пароля
 		next.ServeHTTP(w, r)
 	})
+}
+
+// bundleHTML парсит HTML и собирает все зависимости в один файл
+func bundleHTML(htmlPath, staticDir string) (string, error) {
+	file, err := os.Open(htmlPath)
+	if err != nil {
+		return "", err
+	}
+	defer file.Close()
+
+	doc, err := html.Parse(file)
+	if err != nil {
+		return "", err
+	}
+
+	baseDir := filepath.Dir(htmlPath) // Папка конкретной страницы
+
+	// БЕЗОПАСНЫЙ РЕКУРСИВНЫЙ ОБХОД DOM-ДЕРЕВА
+	var crawler func(*html.Node)
+	crawler = func(n *html.Node) {
+		if n == nil {
+			return
+		}
+
+		if n.Type == html.ElementNode {
+			switch n.Data {
+			case "link":
+				handleLinkNode(n, staticDir)
+			case "script":
+				handleScriptNode(n, staticDir, baseDir)
+			case "img":
+				handleImgNode(n, staticDir, baseDir)
+			}
+		}
+
+		// Правильный обход детей: идём вглубь по первому ребенку,
+		// а сам рекурсивный вызов внутри crawler() автоматически перейдет к соседям
+		for c := n.FirstChild; c != nil; c = c.NextSibling {
+			crawler(c)
+		}
+	}
+	
+	// Запускаем обход с корня документа
+	crawler(doc)
+
+	// Рендерим измененный DOM обратно в строку
+	var buf bytes.Buffer
+	if err := html.Render(&buf, doc); err != nil {
+		return "", err
+	}
+	return buf.String(), nil
+}
+
+// handleLinkNode заменяет <link href="..."> на <style>...</style>
+func handleLinkNode(n *html.Node, staticDir string) {
+	var href string
+	for _, attr := range n.Attr {
+		if attr.Key == "href" {
+			href = attr.Val
+			break
+		}
+	}
+	if href == "" || !strings.HasSuffix(href, ".css") {
+		return
+	}
+
+	var cssContent string
+
+	// Особая проверка на встроенный Bootstrap
+	if href == "/css/bootstrap.min.css" && len(bootstrapCSSDecodedBytes) > 0 {
+		cssContent = string(bootstrapCSSDecodedBytes)
+	} else {
+		// Иначе читаем с диска
+		var fullPath string
+		if strings.HasPrefix(href, "/") {
+			fullPath = filepath.Join(staticDir, href)
+		} else {
+			// Локальные стили страницы (если прописаны без слеша в начале)
+			return 
+		}
+		bytesData, err := os.ReadFile(fullPath)
+		if err != nil {
+			return // Пропускаем, если файл не найден
+		}
+		cssContent = string(bytesData)
+	}
+
+	// Трансформируем узел <link> в <style>
+	n.Data = "style"
+	n.Attr = nil // Сбрасываем href и rel
+	n.FirstChild = &html.Node{
+		Type: html.TextNode,
+		Data: cssContent,
+	}
+}
+
+// handleScriptNode заменяет <script src="..."> на <script>код</script>
+func handleScriptNode(n *html.Node, staticDir, baseDir string) {
+	var src string
+	for _, attr := range n.Attr {
+		if attr.Key == "src" {
+			src = attr.Val
+			break
+		}
+	}
+	if src == "" {
+		return
+	}
+
+	var jsContent string
+
+	// Особая проверка на встроенный Bootstrap JS
+	if src == "/jslib/bootstrap.5.3.0.bundle.min.js" && len(bootstrapDecodedBytes) > 0 {
+		jsContent = string(bootstrapDecodedBytes)
+	} else {
+		// Вычисляем путь к скрипту
+		var fullPath string
+		if strings.HasPrefix(src, "/") {
+			fullPath = filepath.Join(staticDir, src)
+		} else {
+			fullPath = filepath.Join(baseDir, src)
+		}
+
+		bytesData, err := os.ReadFile(fullPath)
+		if err != nil {
+			log.Printf("[SCRIPT] ⚠️ Не удалось прочитать файл скрипта: %s", fullPath)
+			return
+		}
+		jsContent = string(bytesData)
+
+		// НАДЕЖНАЯ ЛОГИКА ДЛЯ data.js И ДРУГИХ СКРИПТОВ СТРАНИЦЫ
+		// Ищем в тексте JS конструкции вида src="img/относительный_путь.расширение"
+		// [\"'`\\]? означает, что перед src или внутри него могут быть любые экранированные или обычные кавычки
+		if !strings.HasPrefix(src, "/") {
+			re := regexp.MustCompile("src=[\\\\'\"`]*?(img/[a-zA-Z0-9_\\-\\.\\/]+\\.(png|jpg|jpeg|gif|svg|webp|ico))[\\\\'\"`]*?")
+
+
+			jsContent = re.ReplaceAllStringFunc(jsContent, func(match string) string {
+				// Находим чистый путь к картинке (например, img/photo.png) из совпадения
+				// Для этого вырезаем префикс "src=" и любые окружающие кавычки/слеши
+				purePath := match
+				if idx := strings.Index(purePath, "img/"); idx != -1 {
+					purePath = purePath[idx:]
+				}
+				// Очищаем хвост от возможных кавычек
+				purePath = strings.TrimRight(purePath, `'"\`+"`")
+
+				// Строим физический путь к картинке на сервере
+				imgFullPath := filepath.Join(baseDir, purePath)
+				
+				imgBytes, err := os.ReadFile(imgFullPath)
+				if err != nil {
+					log.Printf("[JS-REPLACE] ⚠️ Картинка из JS не найдена: %s", imgFullPath)
+					return match // Если файла нет, возвращаем как было
+				}
+
+				// Определяем MIME-тип
+				var mimeType string
+				ext := strings.ToLower(filepath.Ext(imgFullPath))
+				switch ext {
+				case ".jpg", ".jpeg": mimeType = "image/jpeg"
+				case ".png":  mimeType = "image/png"
+				case ".gif":  mimeType = "image/gif"
+				case ".svg":  mimeType = "image/svg+xml"
+				case ".webp": mimeType = "image/webp"
+				case ".ico":  mimeType = "image/x-icon"
+				default:      mimeType = "application/octet-stream"
+				}
+
+				// Кодируем в Base64
+				encoded := base64.StdEncoding.EncodeToString(imgBytes)
+				base64URL := fmt.Sprintf("data:%s;base64,%s", mimeType, encoded)
+
+				log.Printf("[JS-REPLACE] ✅ Успешно вшита картинка внутрь JS кода: %s", purePath)
+				
+				// Восстанавливаем оригинальную структуру, заменяя только сам путь внутри src=
+				// Мы берем всё, что было до "img/", подставляем base64URL и сохраняем кавычки, если они были на конце
+				prefix := match[:strings.Index(match, "img/")]
+				
+				// Если на конце совпадения были кавычки, возвращаем их
+				suffix := ""
+				if len(match) > strings.Index(match, purePath)+len(purePath) {
+					suffix = match[strings.Index(match, purePath)+len(purePath):]
+				}
+
+				return prefix + base64URL + suffix
+			})
+		}
+	}
+
+	// Удаляем атрибут src, сохраняя defer/async
+	newAttrs := []html.Attribute{}
+	for _, attr := range n.Attr {
+		if attr.Key != "src" {
+			newAttrs = append(newAttrs, attr)
+		}
+	}
+	n.Attr = newAttrs
+
+	// Вставляем чистый, неиспорченный текст скрипта внутрь тега
+	n.FirstChild = &html.Node{
+		Type: html.TextNode,
+		Data: jsContent,
+	}
+}
+
+
+// handleImgNode переводит локальные картинки в Base64 Data URL
+func handleImgNode(n *html.Node, staticDir, baseDir string) {
+	for i, attr := range n.Attr {
+		if attr.Key == "src" {
+			srcPath := attr.Val
+			
+			// 1. Пропускаем внешние ссылки и уже закодированные картинки
+			if strings.HasPrefix(srcPath, "http://") || strings.HasPrefix(srcPath, "https://") || strings.HasPrefix(srcPath, "data:") {
+				log.Printf("[IMAGE]  Пропускаем внешний URL или Base64: %s", srcPath)
+				return
+			}
+
+			// 2. Вычисляем правильный физический путь к файлу на диске
+			var fullPath string
+			if strings.HasPrefix(srcPath, "/") {
+				// Если путь от корня сайта, например: /pages/lection1/img/photo.png
+				fullPath = filepath.Join(staticDir, srcPath)
+			} else {
+				// Если путь относительный страницы, например: img/photo.png или photo.png
+				fullPath = filepath.Join(baseDir, srcPath)
+			}
+
+			// Очищаем путь от возможных двойных слешей или точек
+			fullPath = filepath.Clean(fullPath)
+
+			// 3. ПРОВЕРКА: Есть ли вообще этот файл на диске?
+			if _, err := os.Stat(fullPath); os.IsNotExist(err) {
+				// Если папки img или самой картинки нет, просто логируем и оставляем тег как есть
+				log.Printf("[IMAGE] ⚠️ Файл не найден на диске (пропускаем): %s", fullPath)
+				return
+			}
+
+			// 4. Читаем картинку
+			imgBytes, err := os.ReadFile(fullPath)
+			if err != nil {
+				log.Printf("[IMAGE] ❌ Ошибка чтения файла %s: %v", fullPath, err)
+				return
+			}
+
+			// 5. Определяем MIME-тип по расширению файла
+			var mimeType string
+			ext := strings.ToLower(filepath.Ext(fullPath))
+			switch ext {
+			case ".jpg", ".jpeg":
+				mimeType = "image/jpeg"
+			case ".png":
+				mimeType = "image/png"
+			case ".gif":
+				mimeType = "image/gif"
+			case ".svg":
+				mimeType = "image/svg+xml"
+			case ".webp":
+				mimeType = "image/webp"
+			case ".ico":
+				mimeType = "image/x-icon"
+			default:
+				mimeType = "application/octet-stream"
+			}
+
+			// 6. Кодируем в Base64 и подменяем значение атрибута src
+			encoded := base64.StdEncoding.EncodeToString(imgBytes)
+			n.Attr[i].Val = fmt.Sprintf("data:%s;base64,%s", mimeType, encoded)
+			
+			log.Printf("[IMAGE] ✅ Успешно вшита картинка: %s (Тип: %s)", filepath.Base(fullPath), mimeType)
+			break
+		}
+	}
 }
